@@ -14,20 +14,9 @@ GO
 CREATE PROCEDURE dbo.USP_InsertOrUpdateInvoice
     @InvoiceId              INT OUTPUT,
     @InvoiceDate            DATE,
-    @BuyerId                INT,
-    @BuyerName              NVARCHAR(1000),
-    @BuyerFullAddress       NVARCHAR(MAX),
-    @BuyerMobileNumber      NVARCHAR(20),
-    @BuyerGSTNumber         NVARCHAR(50),
-    @PurchaseOrderNumber    NVARCHAR(50),
-    @PurchaseOrderDate      DATE,
-    @FreightCharges         DECIMAL(18, 2),
-    @SquareOffAmount        DECIMAL(18, 2),
-    @CGSTPercent            DECIMAL(5, 2),
-    @SGSTPercent            DECIMAL(5, 2),
-    @IGSTPercent            DECIMAL(5, 2),
     @InvoiceDetailsXML      XML,
-    @CreatedBy              INT
+    @InvoiceSummaryXML      XML,
+    @ModifiedBy             INT
 AS
 BEGIN
     SET NOCOUNT ON;
@@ -35,99 +24,177 @@ BEGIN
     BEGIN TRY
         BEGIN TRAN;
 
+        -- TEMP TABLE for XML Summary + Buyer Data
+        IF OBJECT_ID('tempdb..#TempSummary') IS NOT NULL DROP TABLE #TempSummary;
+
+        CREATE TABLE #TempSummary (
+            BuyerId           INT NOT NULL,
+            BuyerName         NVARCHAR(1000) NOT NULL,
+            BuyerFullAddress  NVARCHAR(MAX) NULL,
+            BuyerMobileNumber NVARCHAR(20) NULL,
+            BuyerGSTNumber    NVARCHAR(50) NULL,
+            PurchaseOrderNumber NVARCHAR(50) NULL,
+            PurchaseOrderDate   DATE NULL,
+            CGSTPercent       DECIMAL(5, 2)  NULL,
+            CGSTAmount        DECIMAL(18, 2) NULL,
+            SGSTPercent       DECIMAL(5, 2) NULL,
+            SGSTAmount        DECIMAL(18, 2) NULL,
+            IGSTPercent       DECIMAL(5, 2) NULL,
+            IGSTAmount        DECIMAL(18, 2) NULL,
+            TotalAmount       DECIMAL(18, 2) NOT NULL DEFAULT 0,
+            FreightCharges    DECIMAL(18, 2) NOT NULL DEFAULT 0,
+            TaxableValue      DECIMAL(18, 2) NOT NULL DEFAULT 0,
+            CalculatedTotal   DECIMAL(18, 2) NOT NULL DEFAULT 0,
+            SquareOffAmount   DECIMAL(18, 2) NOT NULL DEFAULT 0,
+            GrandTotal        DECIMAL(18, 2) NOT NULL DEFAULT 0
+        );
+
+        -- Parse XML into temp table
+        INSERT INTO #TempSummary
+        (
+            BuyerId, BuyerName, BuyerFullAddress, BuyerMobileNumber, BuyerGSTNumber,
+            PurchaseOrderNumber, PurchaseOrderDate,
+            CGSTPercent, CGSTAmount, SGSTPercent, SGSTAmount,
+            IGSTPercent, IGSTAmount, TotalAmount, FreightCharges,
+            TaxableValue, CalculatedTotal, SquareOffAmount, GrandTotal
+        )
+        SELECT
+            X.value('(BuyerDetails/BuyerId)[1]', 'INT'),
+            X.value('(BuyerDetails/BuyerName)[1]', 'NVARCHAR(1000)'),
+            X.value('(BuyerDetails/BuyerFullAddress)[1]', 'NVARCHAR(MAX)'),
+            X.value('(BuyerDetails/BuyerMobileNumber)[1]', 'NVARCHAR(20)'),
+            X.value('(BuyerDetails/BuyerGSTNumber)[1]', 'NVARCHAR(50)'),
+            X.value('(BuyerDetails/PurchaseOrderNumber)[1]', 'NVARCHAR(50)'),
+            X.value('(BuyerDetails/PurchaseOrderDate)[1]', 'DATE'),
+            X.value('(GSTDetails/CGSTPercent)[1]', 'DECIMAL(5,2)'),
+            X.value('(GSTDetails/CGSTAmount)[1]', 'DECIMAL(18,2)'),
+            X.value('(GSTDetails/SGSTPercent)[1]', 'DECIMAL(5,2)'),
+            X.value('(GSTDetails/SGSTAmount)[1]', 'DECIMAL(18,2)'),
+            X.value('(GSTDetails/IGSTPercent)[1]', 'DECIMAL(5,2)'),
+            X.value('(GSTDetails/IGSTAmount)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/TotalAmount)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/FreightCharges)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/TaxableValue)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/CalculatedTotal)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/SquareOffAmount)[1]', 'DECIMAL(18,2)'),
+            X.value('(Totals/GrandTotal)[1]', 'DECIMAL(18,2)')
+        FROM @InvoiceSummaryXML.nodes('/InvoiceSummary') AS T(X);
+
+        -- Insert or Update Master
         IF ISNULL(@InvoiceId, 0) = 0
         BEGIN
             INSERT INTO dbo.tblInvoicesMaster 
             (
-                InvoiceDate,
-                BuyerId,
-                BuyerName,
-                BuyerFullAddress,
-                BuyerMobileNumber,
-                BuyerGSTNumber,
-                PurchaseOrderNumber,
-                PurchaseOrderDate,
-                FreightCharges,
-                SquareOffAmount,
-                CGSTPercent,
-                SGSTPercent,
-                IGSTPercent,
-                IsActive,
-                CreatedBy,
-                CreatedOn
+                InvoiceDate
+                ,BuyerId
+                ,BuyerName
+                ,BuyerFullAddress
+                ,BuyerMobileNumber
+                ,BuyerGSTNumber
+                ,PurchaseOrderNumber
+                ,PurchaseOrderDate
+                ,FreightCharges
+                ,SquareOffAmount
+                ,CGSTPercent
+                ,SGSTPercent
+                ,IGSTPercent
+                ,CGSTAmount
+                ,SGSTAmount
+                ,IGSTAmount
+                ,TotalAmount
+                ,TaxableValue
+                ,CalculatedTotal
+                ,GrandTotal
+                ,IsActive
+                ,CreatedBy
+                ,CreatedOn
             )
-            VALUES (
-                @InvoiceDate,
-                @BuyerId,
-                @BuyerName,
-                @BuyerFullAddress,
-                @BuyerMobileNumber,
-                @BuyerGSTNumber,
-                @PurchaseOrderNumber,
-                @PurchaseOrderDate,
-                @FreightCharges,
-                @SquareOffAmount,
-                @CGSTPercent,
-                @SGSTPercent,
-                @IGSTPercent,
-                1,
-                @CreatedBy,
-                GETDATE()
-            );
+            SELECT
+                @InvoiceDate
+                ,TS.BuyerId
+                ,TS.BuyerName
+                ,TS.BuyerFullAddress
+                ,TS.BuyerMobileNumber
+                ,TS.BuyerGSTNumber
+                ,TS.PurchaseOrderNumber
+                ,TS.PurchaseOrderDate
+                ,TS.FreightCharges
+                ,TS.SquareOffAmount
+                ,TS.CGSTPercent
+                ,TS.SGSTPercent
+                ,TS.IGSTPercent
+                ,TS.CGSTAmount
+                ,TS.SGSTAmount
+                ,TS.IGSTAmount
+                ,TS.TotalAmount
+                ,TS.TaxableValue
+                ,TS.CalculatedTotal
+                ,TS.GrandTotal
+                ,1
+                ,@ModifiedBy
+                ,GETDATE()
+            FROM #TempSummary TS;
 
             SET @InvoiceId = SCOPE_IDENTITY();
         END
         ELSE
         BEGIN
             UPDATE dbo.tblInvoicesMaster
-            SET 
+            SET
                 InvoiceDate         = @InvoiceDate,
-                BuyerId             = @BuyerId,
-                BuyerName           = @BuyerName,
-                BuyerFullAddress    = @BuyerFullAddress,
-                BuyerMobileNumber   = @BuyerMobileNumber,
-                BuyerGSTNumber      = @BuyerGSTNumber,
-                PurchaseOrderNumber     = @PurchaseOrderNumber,
-                PurchaseOrderDate   = @PurchaseOrderDate,
-                FreightCharges      = @FreightCharges,
-                SquareOffAmount     = @SquareOffAmount,
-                CGSTPercent         = @CGSTPercent,
-                SGSTPercent         = @SGSTPercent,
-                IGSTPercent         = @IGSTPercent,
-                ModifiedBy          = @CreatedBy,
+                BuyerId             = TS.BuyerId,
+                BuyerName           = TS.BuyerName,
+                BuyerFullAddress    = TS.BuyerFullAddress,
+                BuyerMobileNumber   = TS.BuyerMobileNumber,
+                BuyerGSTNumber      = TS.BuyerGSTNumber,
+                PurchaseOrderNumber = TS.PurchaseOrderNumber,
+                PurchaseOrderDate   = TS.PurchaseOrderDate,
+                FreightCharges      = TS.FreightCharges,
+                SquareOffAmount     = TS.SquareOffAmount,
+                CGSTPercent         = TS.CGSTPercent,
+                SGSTPercent         = TS.SGSTPercent,
+                IGSTPercent         = TS.IGSTPercent,
+                CGSTAmount          = TS.CGSTAmount,
+                SGSTAmount          = TS.SGSTAmount,
+                IGSTAmount          = TS.IGSTAmount,
+                TotalAmount         = TS.TotalAmount,
+                TaxableValue        = TS.TaxableValue,
+                CalculatedTotal     = TS.CalculatedTotal,
+                GrandTotal          = TS.GrandTotal,
+                ModifiedBy          = @ModifiedBy,
                 ModifiedOn          = GETDATE()
-            WHERE 
-                InvoiceId = @InvoiceId;
+            FROM #TempSummary TS
+            WHERE InvoiceId = @InvoiceId;
         END
 
-        -- Delete old invoice details before insert (if updating)
-        DELETE 
-        FROM dbo.tblInvoicesDetails
-        WHERE InvoiceId = @InvoiceId;
+        -- Refresh invoice item details
+        DELETE FROM dbo.tblInvoicesDetails WHERE InvoiceId = @InvoiceId;
 
-        -- Insert details from XML
         INSERT INTO dbo.tblInvoicesDetails 
         (
             InvoiceId,
+            SrNo,
             GoodsDescription,
             Quantity,
             UnitID,
             UnitPrice,
+            Amount,
             IsActive,
             CreatedBy,
             CreatedOn
         )
         SELECT
             @InvoiceId,
+            Tbl.Col.value('(SrNo)[1]', 'INT'),
             Tbl.Col.value('(GoodsDescription)[1]', 'NVARCHAR(300)'),
             Tbl.Col.value('(Quantity)[1]', 'INT'),
-            Tbl.Col.value('(Unit)[1]', 'NVARCHAR(50)'),
+            Tbl.Col.value('(UnitID)[1]', 'NVARCHAR(50)'),
             Tbl.Col.value('(UnitPrice)[1]', 'DECIMAL(18,2)'),
+            Tbl.Col.value('(Amount)[1]', 'DECIMAL(18,2)'),
             1,
-            @CreatedBy,
+            @ModifiedBy,
             GETDATE()
-        FROM 
-            @InvoiceDetailsXML.nodes('/InvoiceDetails/Item') AS Tbl(Col);
+        FROM @InvoiceDetailsXML.nodes('/InvoiceItems/InvoiceItem') AS Tbl(Col);
 
         COMMIT TRAN;
     END TRY
@@ -141,13 +208,12 @@ BEGIN
 
         SELECT 
             @ErrorMessage = 
-                'Error occurred while inserting/updating invoice.' + CHAR(13) + CHAR(13) +
-                'Error Line: '       + ISNULL(CAST(ERROR_LINE() AS VARCHAR(10)), '') + CHAR(13) +
-                'Error Procedure: '  + ISNULL(ERROR_PROCEDURE(), '') + CHAR(13) +
-                'Error Number: '     + CAST(ERROR_NUMBER() AS VARCHAR(10)) + CHAR(13) +
-                'Error Message: '    + ERROR_MESSAGE(),
+                'Error in USP_InsertOrUpdateInvoice: ' + CHAR(13) +
+                'Line: ' + CAST(ERROR_LINE() AS VARCHAR) + CHAR(13) +
+                'Procedure: ' + ISNULL(ERROR_PROCEDURE(), '') + CHAR(13) +
+                'Message: ' + ERROR_MESSAGE(),
             @ErrorSeverity = ERROR_SEVERITY(),
-            @ErrorState    = ERROR_STATE();
+            @ErrorState = ERROR_STATE();
 
         RAISERROR (@ErrorMessage, @ErrorSeverity, @ErrorState);
     END CATCH

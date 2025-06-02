@@ -22,12 +22,19 @@ BEGIN
         ,BuyerMobileNumber       NVARCHAR(20) NULL
         ,BuyerGSTNumber          NVARCHAR(50) NULL   
         ,PurchaseOrderNumber     NVARCHAR(50) NULL
-        ,PurchaseOrderDate       DATE NULL
-        ,FreightCharges          DECIMAL(18, 2) NOT NULL DEFAULT 0
-        ,SquareOffAmount         DECIMAL(18, 2) NOT NULL DEFAULT 0
+        ,PurchaseOrderDate       DATE NULL      
         ,CGSTPercent             DECIMAL(5, 2) NULL
         ,SGSTPercent             DECIMAL(5, 2) NULL
-        ,IGSTPercent             DECIMAL(5, 2) NULL 
+        ,IGSTPercent             DECIMAL(5, 2) NULL
+        ,CGSTAmount              DECIMAL(18, 2) NULL
+        ,SGSTAmount              DECIMAL(18, 2) NULL
+        ,IGSTAmount              DECIMAL(18, 2) NULL
+        ,TotalAmount             DECIMAL(18, 2) NOT NULL DEFAULT 0  --Total Amount
+        ,FreightCharges          DECIMAL(18, 2) NOT NULL DEFAULT 0
+        ,TaxableValue            DECIMAL(18, 2) NOT NULL DEFAULT 0  --TotalAmount + FreightCharges;
+        ,CalculatedTotal         DECIMAL(18, 2) NOT NULL DEFAULT 0  --TaxableValue + CGSTAmount + SGSTAmount + IGSTAmount;
+        ,SquareOffAmount         DECIMAL(18, 2) NOT NULL DEFAULT 0
+        ,GrandTotal              DECIMAL(18, 2) NOT NULL DEFAULT 0  --GranTotal
         ,IsActive                BIT NOT NULL DEFAULT 1
         ,CreatedBy               INT NOT NULL
         ,CreatedOn               DATETIME NOT NULL DEFAULT GETDATE()
@@ -78,6 +85,7 @@ BEGIN
        ,Quantity            INT NOT NULL
        ,UnitID              INT NOT NULL
        ,UnitPrice           DECIMAL(18, 2) NOT NULL
+       ,Amount              DECIMAL(18, 2) NOT NULL
        ,IsActive            BIT NOT NULL DEFAULT 1
        ,CreatedBy           INT NOT NULL
        ,CreatedOn           DATETIME NOT NULL DEFAULT GETDATE()
