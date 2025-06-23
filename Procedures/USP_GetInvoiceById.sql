@@ -50,14 +50,17 @@ BEGIN
 
     -- 2. Get Invoice Items
     SELECT 
-        II.SrNo,
-        II.InvoiceId,
-        II.GoodsDescription,
-        II.Quantity,
-        II.UnitPrice,
-        II.Amount,
-        II.UnitId,
-        U.Unit
+         II.InvoiceId
+        ,II.SrNo
+        ,II.GoodsDescription
+        ,II.Quantity
+        ,II.UnitID
+        ,II.UnitPrice
+        ,II.Amount
+        ,II.IsActive
+        ,II.CreatedBy
+        ,II.CreatedOn
+        ,U.Unit
     FROM tblInvoicesDetails II
     INNER JOIN tblUnit U ON II.UnitId = U.UnitId
     WHERE II.InvoiceId = @InvoiceId;
