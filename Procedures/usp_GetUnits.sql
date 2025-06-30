@@ -18,6 +18,6 @@ BEGIN
     SELECT UnitID, Unit
     FROM dbo.tblUnit
     WHERE IsActive = 1 -- Assuming you have this column, remove if not
-    ORDER BY UnitID;
+    ORDER BY DisplayOrder;
 END
 GO

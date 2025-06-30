@@ -9,72 +9,43 @@ Created On         : 31-May-2025
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'EA')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('EA', 'Each - single unit', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('EA', 'Each - single unit', 1, 1,1)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'E')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('E', 'Each - single unit (short)', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('E', 'Each - single unit (short)', 1, 1,2)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'EU')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('EU', 'European Unit', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('EU', 'European Unit', 1, 1,3)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'KG')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('KG', 'Kilogram', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('KG', 'Kilogram', 1, 1,4)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'G')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('G', 'Gram', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('G', 'Gram', 1, 1,5)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'L')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('L', 'Liter', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('L', 'Liter', 1, 1,6)
 END
 
 IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'ML')
 BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('ML', 'Milliliter', 1, 1)
+    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy,DisplayOrder)
+    VALUES ('ML', 'Milliliter', 1, 1,7)
 END
 
-IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'BX')
-BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('BX', 'Box', 1, 1)
-END
-
-IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'PK')
-BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('PK', 'Packet', 1, 1)
-END
-
-IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'M')
-BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('M', 'Meter', 1, 1)
-END
-
-IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'CM')
-BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('CM', 'Centimeter', 1, 1)
-END
-
-IF NOT EXISTS (SELECT 1 FROM dbo.tblUnit WHERE Unit = 'DZ')
-BEGIN
-    INSERT INTO dbo.tblUnit (Unit, UnitDescription, IsActive, CreatedBy)
-    VALUES ('DZ', 'Dozen', 1, 1)
-END

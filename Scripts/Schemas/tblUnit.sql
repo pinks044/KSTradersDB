@@ -19,6 +19,7 @@ CREATE TABLE dbo.tblUnit
     ,Unit                    NVARCHAR(50)    NOT NULL
     ,UnitDescription         NVARCHAR(500)   NULL
     ,IsActive                BIT             NOT NULL DEFAULT 1
+    ,DisplayOrder            INT             NOT NULL DEFAULT 0
     ,CreatedBy               INT             NOT NULL
     ,CreatedOn               DATETIME        NOT NULL DEFAULT GETDATE()
     ,ModifiedBy              INT             NULL
