@@ -30,6 +30,7 @@ BEGIN
         ModifiedBy,
         ModifiedOn
     FROM tblUser
+    WHERE UserID <> 1
     ORDER BY UserId;
 END;
 GO
