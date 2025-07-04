@@ -30,6 +30,9 @@ BEGIN
         WHERE Id = @Id;
 
         COMMIT TRAN;
+        
+        SELECT 1 AS StatusCode, CONCAT('Buyer has been ', CASE WHEN @IsActive = 1 THEN 'activated' ELSE 'deactivated' END, ' successfully.') AS Message;
+    
     END TRY
     BEGIN CATCH
         IF @@TRANCOUNT > 0
