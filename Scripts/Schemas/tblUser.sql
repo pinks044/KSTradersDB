@@ -42,7 +42,7 @@ VALUES (
     'Super',
     'Admin',
     'sa',
-    HASHBYTES('SHA2_256', CONVERT(VARBINARY, 'Admin@123')), -- Example: secure hash
+    LOWER(CONVERT(VARCHAR(64), HASHBYTES('SHA2_256', 'Admin@123'), 2)), -- Example: secure hash
     'superadmin@kstraders.com',
     '1998-01-01',
     '-99',
